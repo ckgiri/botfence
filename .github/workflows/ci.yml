@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, format, types, coverage, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  runtimes:
+    name: Bun, Deno and no Node APIs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+      - uses: denoland/setup-deno@v2
+      - run: npm ci && npm run build
+      - name: The library imports nothing from node:* (so it runs in browsers and edge runtimes)
+        run: |
+          if grep -l "from 'node:" dist/*.js | grep -v 'cli'; then
+            echo "Only the CLI may import node: modules." && exit 1
+          fi
+      - name: Same output in Node, Bun and Deno
+        run: |
+          cat > smoke.mjs <<'JS'
+          import { botfence } from './dist/index.js';
+          const fence = botfence({ block: ['ai-training', 'scraper'], robotsTxt: true });
+          const ask = async (path, ua) => (await fence.handle(new Request('https://example.com' + path, { headers: { 'user-agent': ua } })))?.status ?? 'pass';
+          console.log(await ask('/', 'Mozilla/5.0 (compatible; GPTBot/1.2)'));
+          console.log(await ask('/', 'Mozilla/5.0 (compatible; Googlebot/2.1)'));
+          console.log(await ask('/', 'curl/8.5.0'));
+          console.log(await ask('/robots.txt', 'curl/8.5.0'));
+          console.log(fence.robotsTxt());
+          JS
+          node smoke.mjs > node.txt
+          bun smoke.mjs > bun.txt
+          deno run --allow-read smoke.mjs > deno.txt
+          cat node.txt
+          diff node.txt bun.txt && diff node.txt deno.txt

@@ -1,0 +1,87 @@
+{
+  "name": "botfence",
+  "version": "1.0.0",
+  "description": "Choose which bots can read your site: write robots.txt, allow search engines, block AI crawlers and scrapers, and catch fake bots. Zero dependencies; works in Node, Bun, Deno and edge runtimes.",
+  "keywords": [
+    "robots.txt",
+    "robots",
+    "bot",
+    "bots",
+    "bot-detection",
+    "crawler",
+    "crawlers",
+    "ai-crawlers",
+    "block-ai",
+    "gptbot",
+    "claudebot",
+    "scraper",
+    "anti-scraping",
+    "user-agent",
+    "middleware",
+    "express",
+    "hono",
+    "nextjs",
+    "cloudflare-workers",
+    "seo",
+    "cli"
+  ],
+  "homepage": "https://github.com/ckgiri/botfence#readme",
+  "bugs": {
+    "url": "https://github.com/ckgiri/botfence/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/botfence.git"
+  },
+  "funding": "https://github.com/sponsors/ckgiri",
+  "license": "MIT",
+  "author": "CK Giri",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "botfence": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/**\" --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=95",
+    "check:package": "npm run build && publint --strict && attw --pack . --profile esm-only",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run check:package",
+    "prepublishOnly": "npm run check"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

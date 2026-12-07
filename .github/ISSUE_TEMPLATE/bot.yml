@@ -1,0 +1,32 @@
+name: 🤖 Missing or wrong bot
+description: A bot botfence does not know, puts in the wrong category, or a browser it mistakes for a bot
+labels: [bot]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - A bot is missing
+        - A bot is in the wrong category
+        - A normal browser is detected as a bot
+        - A bot is detected as the wrong bot
+    validations:
+      required: true
+  - type: textarea
+    id: ua
+    attributes:
+      label: The full User-Agent
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to the operator's documentation
+      description: Where the company explains what the bot does, and its robots.txt token or IP ranges if any.
+  - type: input
+    id: category
+    attributes:
+      label: Which category should it be in?
+      placeholder: ai-training, ai-search, search, seo, social, monitoring, archive, scraper

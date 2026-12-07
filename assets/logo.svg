@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="botfence">
+  <rect width="96" height="96" rx="22" fill="#0f172a"/>
+  <g fill="#f8fafc">
+    <path d="M18 36 L25 28 L32 36 V76 H18 Z"/>
+    <path d="M38 36 L45 28 L52 36 V76 H38 Z" opacity="0.35"/>
+    <path d="M58 36 L65 28 L72 36 V76 H58 Z"/>
+    <rect x="12" y="46" width="66" height="6" rx="3"/>
+    <rect x="12" y="62" width="66" height="6" rx="3"/>
+  </g>
+  <circle cx="78" cy="26" r="9" fill="#ef4444"/>
+  <rect x="74" y="24" width="8" height="4" rx="2" fill="#0f172a"/>
+</svg>
